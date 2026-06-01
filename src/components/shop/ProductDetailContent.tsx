@@ -24,7 +24,7 @@ const ProductDetailContent = ({ product }: ProductDetailProps) => {
   const [addedToCart, setAddedToCart] = useState(false);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const { addItem } = useCart();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
 
   useEffect(() => {
     if (user) {
@@ -172,12 +172,18 @@ const ProductDetailContent = ({ product }: ProductDetailProps) => {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 pt-4">
-            <button
-              onClick={handleAddToCart}
-              className="flex-1 bg-black text-white py-5 font-black uppercase tracking-[0.2em] transform active:scale-95 transition-all flex items-center justify-center gap-3 hover:bg-neutral-800 shadow-xl shadow-black/10"
-            >
-              <ShoppingBag size={20} /> {addedToCart ? 'Added!' : 'Add to Cart'}
-            </button>
+            {!isAdmin ? (
+              <button
+                onClick={handleAddToCart}
+                className="flex-1 bg-black text-white py-5 font-black uppercase tracking-[0.2em] transform active:scale-95 transition-all flex items-center justify-center gap-3 hover:bg-neutral-800 shadow-xl shadow-black/10"
+              >
+                <ShoppingBag size={20} /> {addedToCart ? 'Added!' : 'Add to Cart'}
+              </button>
+            ) : (
+              <div className="flex-1 bg-gray-100 text-gray-500 py-5 font-black uppercase tracking-[0.2em] flex items-center justify-center gap-3 cursor-not-allowed">
+                <ShieldCheck size={20} /> Admin: View Only
+              </div>
+            )}
             <button
               onClick={handleWishlist}
               className={`px-6 border-2 transition-all flex items-center justify-center ${

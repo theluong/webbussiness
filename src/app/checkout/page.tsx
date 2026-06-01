@@ -11,7 +11,7 @@ import Link from 'next/link';
 
 export default function CheckoutPage() {
   const { items, totalPrice, clearCart } = useCart();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [processing, setProcessing] = useState(false);
@@ -45,6 +45,23 @@ export default function CheckoutPage() {
           className="bg-black text-white px-12 py-5 font-black uppercase text-sm tracking-widest hover:bg-neutral-800 transition-colors inline-block"
         >
           Sign In
+        </Link>
+      </div>
+    );
+  }
+
+  if (isAdmin) {
+    return (
+      <div className="pt-48 pb-32 px-6 flex flex-col items-center justify-center text-center space-y-8">
+        <h1 className="text-4xl md:text-6xl font-black italic uppercase tracking-tighter">
+          ADMINS <span className="text-red-600">CANNOT PURCHASE.</span>
+        </h1>
+        <p className="text-gray-500 max-w-md">Admin accounts are for store management only. Please use a customer account to make purchases.</p>
+        <Link
+          href="/admin/dashboard"
+          className="bg-black text-white px-12 py-5 font-black uppercase text-sm tracking-widest hover:bg-neutral-800 transition-colors inline-block"
+        >
+          Go to Admin
         </Link>
       </div>
     );

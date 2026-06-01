@@ -8,6 +8,7 @@ import { ShoppingBag, Eye } from 'lucide-react';
 import { Product } from '@/types/product';
 import { formatPrice } from '@/lib/utils';
 import { useCart } from '@/lib/cart-context';
+import { useAuth } from '@/lib/auth-context';
 
 interface ProductCardProps {
   product: Product;
@@ -15,6 +16,7 @@ interface ProductCardProps {
 
 const ProductCard = ({ product }: ProductCardProps) => {
   const { addItem } = useCart();
+  const { isAdmin } = useAuth();
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -44,18 +46,20 @@ const ProductCard = ({ product }: ProductCardProps) => {
         />
 
         <div className="absolute inset-x-0 bottom-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300 bg-gradient-to-t from-black/60 to-transparent flex gap-2">
-          <button
-            onClick={handleQuickAdd}
-            className="flex-1 bg-white text-black py-3 text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-black hover:text-white transition-colors"
-          >
-            <ShoppingBag size={16} />
-            Quick Add
-          </button>
+          {!isAdmin && (
+            <button
+              onClick={handleQuickAdd}
+              className="flex-1 bg-white text-black py-3 text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-black hover:text-white transition-colors"
+            >
+              <ShoppingBag size={16} />
+              Quick Add
+            </button>
+          )}
           <Link
             href={`/product/${product.id}`}
-            className="bg-red-600 text-white px-4 py-3 flex items-center justify-center hover:bg-red-700 transition-colors"
+            className={`${isAdmin ? 'w-full' : ''} bg-red-600 text-white px-4 py-3 flex items-center justify-center hover:bg-red-700 transition-colors text-xs font-bold uppercase tracking-widest gap-2`}
           >
-            <Eye size={18} />
+            <Eye size={18} /> {isAdmin ? 'View Details' : ''}
           </Link>
         </div>
       </div>

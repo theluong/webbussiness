@@ -30,6 +30,14 @@ const statusConfig = {
 export default function StatusBadge({ status }: StatusBadgeProps) {
   const config = statusConfig[status];
 
+  if (!config) {
+    return (
+      <span className="inline-block px-3 py-1 text-xs font-black uppercase tracking-widest border-2 bg-gray-100 text-gray-500 border-gray-500">
+        {status}
+      </span>
+    );
+  }
+
   return (
     <span className={`inline-block px-3 py-1 text-xs font-black uppercase tracking-widest border-2 ${config.color}`}>
       {config.label}

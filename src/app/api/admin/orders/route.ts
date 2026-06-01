@@ -17,9 +17,11 @@ export async function GET(request: NextRequest) {
   const userId = searchParams.get('userId');
 
   const supabase = createServiceRoleClient();
+
+  // Fetch orders with items
   let query = supabase
     .from('orders')
-    .select('*, order_items(*), profiles(email, full_name)');
+    .select('*, order_items(*)');
 
   if (status && status !== 'all') {
     query = query.eq('status', status);
@@ -31,11 +33,29 @@ export async function GET(request: NextRequest) {
 
   query = query.order('created_at', { ascending: false });
 
-  const { data, error: dbError } = await query;
+  const { data: orders, error: dbError } = await query;
 
   if (dbError) {
     return NextResponse.json({ error: dbError.message }, { status: 500 });
   }
 
-  return NextResponse.json(data);
+  if (!orders || orders.length === 0) {
+    return NextResponse.json([]);
+  }
+
+  // Fetch profiles separately and attach to orders
+  const userIds = [...new Set(orders.map((o) => o.user_id))];
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, email, full_name')
+    .in('id', userIds);
+
+  const profileMap = new Map((profiles || []).map((p) => [p.id, p]));
+
+  const result = orders.map((order) => ({
+    ...order,
+    profiles: profileMap.get(order.user_id) || null,
+  }));
+
+  return NextResponse.json(result);
 }

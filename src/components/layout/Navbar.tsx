@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ShoppingBag, Search, User, Menu, X, LogOut } from 'lucide-react';
+import { ShoppingBag, Search, User, Menu, X, LogOut, Shield } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '@/lib/cart-context';
 import { useAuth } from '@/lib/auth-context';
@@ -16,7 +16,7 @@ const Navbar = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const pathname = usePathname();
   const { totalItems } = useCart();
-  const { user, signOut } = useAuth();
+  const { user, signOut, isAdmin } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -80,6 +80,11 @@ const Navbar = () => {
               <Link href="/account?tab=orders" className="block px-4 py-3 text-xs font-bold uppercase tracking-widest hover:bg-gray-50">
                 Orders
               </Link>
+              {isAdmin && (
+                <Link href="/admin/dashboard" className="flex items-center gap-2 px-4 py-3 text-xs font-bold uppercase tracking-widest hover:bg-gray-50 text-red-600">
+                  <Shield size={14} /> Admin Panel
+                </Link>
+              )}
               <button
                 onClick={signOut}
                 className="w-full text-left px-4 py-3 text-xs font-bold uppercase tracking-widest hover:bg-gray-50 flex items-center gap-2 text-red-600"

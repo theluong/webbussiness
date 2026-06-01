@@ -19,9 +19,9 @@ export async function GET(
   }
 
   const supabase = createServiceRoleClient();
-  const { data, error: dbError } = await supabase
+  const { data: order, error: dbError } = await supabase
     .from('orders')
-    .select('*, order_items(*), profiles(email, full_name)')
+    .select('*, order_items(*)')
     .eq('id', id)
     .single();
 
@@ -29,7 +29,14 @@ export async function GET(
     return NextResponse.json({ error: dbError.message }, { status: 404 });
   }
 
-  return NextResponse.json(data);
+  // Attach profile
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('email, full_name')
+    .eq('id', order.user_id)
+    .single();
+
+  return NextResponse.json({ ...order, profiles: profile || null });
 }
 
 export async function PATCH(
